@@ -7,7 +7,7 @@ Only ASR, its CLI and HTTP
 server are built; no Python, NeMo toolkit, Torch, TTS, diarization, NMT, gRPC,
 microphone capture, or API wrapper. The runtime is Google Distroless
 `cc-debian13:nonroot`, UID/GID 1000, with the native binary and required ELF/CUDA
-libraries copied from a CUDA 13.4.2 Ubuntu 24.04 builder. No shell, compiler,
+libraries copied from a CUDA 13.5.1 Ubuntu 24.04 builder. No shell, compiler,
 package manager, CUDA toolkit, driver, or model weights are shipped.
 
 ## Model and run
@@ -37,16 +37,17 @@ Requires NVIDIA Container Toolkit and a CUDA 13-compatible host driver. CI
 builds native Linux ARM64 for DGX Spark/GB10 (`sm_121`) and native AMD64 for
 `sm_80/86/89/90/100/120`; no emulation or build-host GPU autodetection. Other
 targets need a rebuild with `--build-arg CUDA_ARCHITECTURES=...`.
-CUDA 13.4.2 incorporates the merged base-image update (PR #1). R580 drivers
-use CUDA 13.x minor-version compatibility, with limitations around PTX and
-new driver features. The recorded GB10 inference test used CUDA 13.0.2;
-it is not validation of the newer CUDA/cuBLAS runtime. Retest new images
-before replacing a working digest-pinned deployment.
+CUDA 13.5.1 uses the CUDA 13.x minor-version compatibility floor (R580 drivers
+remain supported, with limitations around PTX and new R620 driver features). The
+recorded GB10 inference test used CUDA 13.0.2; it is not validation of the newer
+CUDA/cuBLAS runtime. Retest new images before replacing a working digest-pinned
+deployment.
 
 Entrypoint: `/opt/nemo/bin/nemo-speech`. Default command:
 
 ```sh
 nemo-speech serve --asr-model /model/parakeet-tdt-0.6b-v3.q8_0.gguf \
+  --http.chat.model-name parakeet-tdt-0.6b-v3 \
   --gpu 0 --host 0.0.0.0 --port 8080 --no-ui --threads 1 --max-upload-mb 32
 ```
 
@@ -69,8 +70,9 @@ refused before listening). Docker's exec-form health check uses the native
 `nemo-speech health` command; no curl/Python health-check dependency.
 
 `POST /v1/audio/transcriptions` accepts multipart `file` (WAV), `model`, and
-`response_format`. `model` is accepted for compatibility; the server always
-uses its single loaded checkpoint. Use mono 16 kHz PCM WAV for the smoke test.
+`response_format`. `model` may be omitted/empty, `parakeet-tdt-0.6b-v3` (set via
+`--http.chat.model-name`), or the loaded GGUF's internal/file name; unknown
+model IDs return HTTP 404. Use mono 16 kHz PCM WAV for the smoke test.
 Convert other formats on the client, e.g.:
 
 ```sh
@@ -138,7 +140,7 @@ Follows [docker-breeze-tts](https://github.com/UnitVectorY-Labs/docker-breeze-tt
 conventions: multi-stage Distroless, non-root, external weights, reproducible
 upstream checkout and SHA-pinned Actions, native `ubuntu-24.04-arm`/`ubuntu-24.04` runners, PR builds
 without publication, push/manual/weekly Saturday 02:00 UTC builds, GHCR OCI
-labels, and weekly Docker/Git-submodule/Actions Dependabot updates.
+labels, Semgrep and zizmor security workflows, and weekly Docker/Git-submodule/Actions Dependabot updates.
 
 ### Dependency maintenance
 
