@@ -37,7 +37,7 @@ WORKDIR /opt/nemo
 USER 1000:1000
 EXPOSE 8080
 ENTRYPOINT ["/opt/nemo/bin/nemo-speech"]
-CMD ["serve", "--asr-model", "/model/parakeet-tdt-0.6b-v3.q8_0.gguf", "--gpu", "0", "--host", "0.0.0.0", "--port", "8080", "--no-ui", "--threads", "1", "--max-upload-mb", "32"]
+CMD ["serve", "--asr-model", "/model/parakeet-tdt-0.6b-v3.q8_0.gguf", "--http.chat.model-name", "parakeet-tdt-0.6b-v3", "--gpu", "0", "--host", "0.0.0.0", "--port", "8080", "--no-ui", "--threads", "1", "--max-upload-mb", "32"]
 HEALTHCHECK --interval=30s --timeout=5s --start-period=5m --retries=3 \
     CMD ["/opt/nemo/bin/nemo-speech", "health", "--url", "http://127.0.0.1:8080/ready", "--timeout", "2", "--quiet"]
 
